@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 
+from anthropic.types import MessageParam
+from anthropic.types.json_output_format_param import JSONOutputFormatParam
 from django.conf import settings
 
 from billing.models import Quote, QuoteLineItem
@@ -9,7 +11,7 @@ from scheduling.models import Job
 
 from ..client import get_client
 
-LINE_ITEMS_FORMAT = {
+LINE_ITEMS_FORMAT: JSONOutputFormatParam = {
     "type": "json_schema",
     "schema": {
         "type": "object",
@@ -56,13 +58,14 @@ def draft_quote(job: Job, notes: str) -> Quote:
         f"Service catalog: {json.dumps(job.business.service_catalog)}\n"
         f"Technician notes: {notes}"
     )
+    messages: list[MessageParam] = [{"role": "user", "content": prompt}]
     response = client.messages.create(
         model=settings.AI_ASSISTANT_MODEL,
         max_tokens=2048,
         system=SYSTEM_PROMPT,
         thinking={"type": "adaptive"},
         output_config={"effort": "high", "format": LINE_ITEMS_FORMAT},
-        messages=[{"role": "user", "content": prompt}],
+        messages=messages,
     )
     text_block = next(block for block in response.content if block.type == "text")
     data = json.loads(text_block.text)

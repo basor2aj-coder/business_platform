@@ -22,6 +22,11 @@ jobs:
       - name: Lint
         run: ruff check .
 
+      - name: Type check
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.dev
+        run: mypy .
+
       - name: Run tests
         env:
           DJANGO_SETTINGS_MODULE: config.settings.test

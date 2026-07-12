@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from typing import Any, cast
+
+from anthropic.types import MessageParam, ToolParam, ToolResultBlockParam
 from django.utils.dateparse import parse_datetime
 
 from scheduling.models import Job
@@ -7,7 +10,7 @@ from scheduling.models import Job
 from ..client import create_message
 from ..models import Conversation, Message
 
-CHECK_AVAILABILITY_TOOL = {
+CHECK_AVAILABILITY_TOOL: ToolParam = {
     "name": "check_availability",
     "description": "Look up general appointment availability for a service type in the next two weeks.",
     "input_schema": {
@@ -17,7 +20,7 @@ CHECK_AVAILABILITY_TOOL = {
     },
 }
 
-CREATE_HOLD_TOOL = {
+CREATE_HOLD_TOOL: ToolParam = {
     "name": "create_appointment_hold",
     "description": (
         "Place a tentative hold on a time slot for the customer. This does NOT "
@@ -35,7 +38,7 @@ CREATE_HOLD_TOOL = {
     },
 }
 
-ESCALATE_TOOL = {
+ESCALATE_TOOL: ToolParam = {
     "name": "escalate_to_human",
     "description": (
         "Hand this conversation off to a staff member. Use this for anything "
@@ -49,7 +52,7 @@ ESCALATE_TOOL = {
     },
 }
 
-TOOLS = [CHECK_AVAILABILITY_TOOL, CREATE_HOLD_TOOL, ESCALATE_TOOL]
+TOOLS: list[ToolParam] = [CHECK_AVAILABILITY_TOOL, CREATE_HOLD_TOOL, ESCALATE_TOOL]
 
 SYSTEM_PROMPT = (
     "You are the booking assistant for a small home-service business, texting "
@@ -64,7 +67,7 @@ SYSTEM_PROMPT = (
 MAX_TOOL_ROUNDS = 4
 
 
-def _execute_tool(conversation: Conversation, name: str, tool_input: dict) -> str:
+def _execute_tool(conversation: Conversation, name: str, tool_input: dict[str, Any]) -> str:
     if name == "check_availability":
         open_jobs = Job.objects.filter(status=Job.Status.SCHEDULED).count()
         return (
@@ -74,7 +77,7 @@ def _execute_tool(conversation: Conversation, name: str, tool_input: dict) -> st
             "confirmed once a hold is placed."
         )
     if name == "create_appointment_hold":
-        if conversation.customer_id is None:
+        if conversation.customer is None:
             return "No customer is linked to this conversation yet — escalate to a human."
         Job.objects.create(
             business=conversation.business,
@@ -107,7 +110,7 @@ def handle_customer_message(conversation: Conversation, customer_text: str) -> M
         conversation=conversation, sender=Message.Sender.CUSTOMER, content=customer_text
     )
 
-    history: list[dict] = [
+    history: list[MessageParam] = [
         {
             "role": "user" if m.sender == Message.Sender.CUSTOMER else "assistant",
             "content": m.content,
@@ -126,11 +129,11 @@ def handle_customer_message(conversation: Conversation, customer_text: str) -> M
         if response.stop_reason != "tool_use":
             break
 
-        tool_results = [
+        tool_results: list[ToolResultBlockParam] = [
             {
                 "type": "tool_result",
                 "tool_use_id": block.id,
-                "content": _execute_tool(conversation, block.name, block.input),
+                "content": _execute_tool(conversation, block.name, cast(dict[str, Any], block.input)),
             }
             for block in response.content
             if block.type == "tool_use"

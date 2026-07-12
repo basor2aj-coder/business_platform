@@ -1,13 +1,16 @@
 from __future__ import annotations
 
 import json
+from typing import Any, cast
+
+from anthropic.types import MessageParam, ToolParam
 
 from accounts.models import User
 from scheduling.models import Job
 
 from ..client import create_message
 
-PROPOSE_SLOTS_TOOL = {
+PROPOSE_SLOTS_TOOL: ToolParam = {
     "name": "propose_slots",
     "description": "Propose candidate appointment slots for a job.",
     "input_schema": {
@@ -40,7 +43,7 @@ SYSTEM_PROMPT = (
 )
 
 
-def suggest_slots(job: Job) -> list[dict]:
+def suggest_slots(job: Job) -> list[dict[str, Any]]:
     """Return AI-proposed candidate slots for ``job``.
 
     Requires tenant context to already be set (see
@@ -81,13 +84,10 @@ def suggest_slots(job: Job) -> list[dict]:
         ],
     }
 
-    response = create_message(
-        system=SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": json.dumps(context)}],
-        tools=[PROPOSE_SLOTS_TOOL],
-    )
+    messages: list[MessageParam] = [{"role": "user", "content": json.dumps(context)}]
+    response = create_message(system=SYSTEM_PROMPT, messages=messages, tools=[PROPOSE_SLOTS_TOOL])
 
     for block in response.content:
         if block.type == "tool_use" and block.name == "propose_slots":
-            return block.input.get("slots", [])
+            return cast(dict[str, Any], block.input).get("slots", [])
     return []
