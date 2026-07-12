@@ -12,6 +12,7 @@
       <th class="py-2 pr-4">Assigned to</th>
       <th class="py-2 pr-4">Status</th>
       <th class="py-2 pr-4">Scheduled</th>
+      <th class="py-2 pr-4"></th>
     </tr>
   </thead>
   <tbody>
@@ -25,9 +26,17 @@
         {% if job.ai_suggested_slot %}<span class="text-xs text-blue-600">AI-suggested</span>{% endif %}
       </td>
       <td class="py-2 pr-4">{{ job.scheduled_start|default:"—" }}</td>
+      <td class="py-2 pr-4">
+        {% if job.status == "requested" %}
+        <form method="post" action="{% url 'scheduling:job-confirm' job.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="text-blue-600 hover:underline text-xs">Confirm</button>
+        </form>
+        {% endif %}
+      </td>
     </tr>
     {% empty %}
-    <tr><td colspan="5" class="py-6 text-gray-500">No jobs yet.</td></tr>
+    <tr><td colspan="6" class="py-6 text-gray-500">No jobs yet.</td></tr>
     {% endfor %}
   </tbody>
 </table>

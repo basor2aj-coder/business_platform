@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
+from notifications.views import TwilioInboundSMSView
 from scheduling.api import JobViewSet
 
 router = DefaultRouter()
@@ -15,5 +16,6 @@ urlpatterns = [
     path("billing/", include("billing.urls")),
     path("notifications/", include("notifications.urls")),
     path("ai-assistant/", include("ai_assistant.urls")),
+    path("webhooks/twilio/sms/", TwilioInboundSMSView.as_view(), name="twilio-inbound-sms"),
     path("", include("scheduling.urls")),
 ]

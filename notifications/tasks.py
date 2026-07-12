@@ -11,6 +11,10 @@ from .models import NotificationLog
 logger = logging.getLogger(__name__)
 
 OPT_OUT_KEYWORDS = {"stop", "stopall", "unsubscribe", "cancel", "end", "quit"}
+OPT_OUT_CONFIRMATION = (
+    "You've been unsubscribed and won't receive further texts from us. "
+    "Contact us directly if you need anything."
+)
 
 
 def is_opt_out_keyword(body: str) -> bool:
@@ -75,6 +79,26 @@ def send_email(customer: Customer, subject: str, body: str) -> NotificationLog |
         kind=NotificationLog.Kind.EMAIL,
         subject=subject,
         body=body,
+    )
+
+
+def send_opt_out_confirmation(customer: Customer) -> NotificationLog | None:
+    """Send the compliance-required confirmation after a STOP keyword.
+
+    Bypasses the ``sms_opt_in`` gate in ``send_sms`` on purpose: the customer
+    has just opted out, so ``send_sms`` would (correctly) refuse to send, but
+    a one-time opt-out confirmation is itself required, not optional.
+    """
+
+    if not customer.phone_number:
+        return None
+
+    _dispatch_sms(customer.phone_number, OPT_OUT_CONFIRMATION)
+    return NotificationLog.objects.create(
+        business=customer.business,
+        customer=customer,
+        kind=NotificationLog.Kind.SMS,
+        body=OPT_OUT_CONFIRMATION,
     )
 
 

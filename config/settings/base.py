@@ -120,6 +120,18 @@ CELERY_BROKER_TRANSPORT_OPTIONS = {
 _celery_broker_endpoint_url = env("CELERY_BROKER_ENDPOINT_URL", default="")
 if _celery_broker_endpoint_url:
     CELERY_BROKER_TRANSPORT_OPTIONS["endpoint_url"] = _celery_broker_endpoint_url
+    # ElasticMQ (the local SQS stand-in) rejects kombu's ListQueues call with
+    # InvalidClientTokenId regardless of the credentials supplied.
+    # predefined_queues sidesteps that entirely: kombu talks to the given
+    # queue URL directly and never calls ListQueues. Real SQS in prod doesn't
+    # need this (no endpoint override there), so it's scoped to dev only.
+    CELERY_BROKER_TRANSPORT_OPTIONS["predefined_queues"] = {
+        "celery": {
+            "url": f"{_celery_broker_endpoint_url}/000000000000/celery",
+            "access_key_id": env("AWS_ACCESS_KEY_ID", default="test"),
+            "secret_access_key": env("AWS_SECRET_ACCESS_KEY", default="test"),
+        }
+    }
 
 # Anthropic / AI assistant
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", default="")
