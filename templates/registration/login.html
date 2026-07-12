@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Log in — Business Platform{% endblock %}
+
+{% block content %}
+<style>
+  input[type="text"], input[type="password"] {
+    width: 100%; border: 1px solid #d1d5db; border-radius: 0.25rem; padding: 0.5rem;
+  }
+</style>
+<div class="max-w-sm mx-auto mt-12">
+  <h1 class="text-xl font-semibold mb-4">Log in</h1>
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div>
+      <label class="block text-sm mb-1" for="{{ form.username.id_for_label }}">Username</label>
+      {{ form.username }}
+    </div>
+    <div>
+      <label class="block text-sm mb-1" for="{{ form.password.id_for_label }}">Password</label>
+      {{ form.password }}
+    </div>
+    <button type="submit" class="w-full bg-blue-600 text-white rounded py-2">Log in</button>
+  </form>
+</div>
+{% endblock %}

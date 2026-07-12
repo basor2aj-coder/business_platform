@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Business Platform{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+  <script defer src="https://unpkg.com/alpinejs@3.14.0/dist/cdn.min.js"></script>
+</head>
+<body class="bg-gray-50 text-gray-900" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <nav class="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+    <a href="{% url 'scheduling:schedule-list' %}" class="font-semibold text-lg">Business Platform</a>
+    {% if user.is_authenticated %}
+      <div class="flex items-center gap-4 text-sm">
+        <span>{{ user.get_full_name|default:user.username }}{% if user.business %} — {{ user.business.name }}{% endif %}</span>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="text-blue-600 hover:underline">Log out</button>
+        </form>
+      </div>
+    {% endif %}
+  </nav>
+  <main class="max-w-5xl mx-auto px-4 py-8">
+    {% for message in messages %}
+      <div class="mb-4 rounded bg-blue-50 border border-blue-200 px-4 py-2 text-sm">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
