@@ -19,6 +19,9 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
 
+      - name: Secret scan
+        run: pre-commit run --all-files
+
       - name: Lint
         run: ruff check .
 

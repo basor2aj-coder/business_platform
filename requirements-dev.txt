@@ -6,3 +6,5 @@ factory-boy>=3.3
 ruff>=0.5
 mypy>=1.10
 django-stubs>=5.0
+pre-commit>=3.7
+detect-secrets>=1.5
