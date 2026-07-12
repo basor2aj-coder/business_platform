@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Quotes — Business Platform{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-semibold">Quotes</h1>
+  <a href="{% url 'billing:invoice-list' %}" class="text-sm text-blue-600 hover:underline">View invoices →</a>
+</div>
+<table class="w-full text-sm border-collapse">
+  <thead>
+    <tr class="text-left border-b border-gray-200">
+      <th class="py-2 pr-4">Customer</th>
+      <th class="py-2 pr-4">Status</th>
+      <th class="py-2 pr-4">Total</th>
+      <th class="py-2 pr-4">Source</th>
+      <th class="py-2 pr-4">Sent</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for quote in quotes %}
+    <tr class="border-b border-gray-100">
+      <td class="py-2 pr-4">{{ quote.customer }}</td>
+      <td class="py-2 pr-4">
+        <span class="inline-block rounded px-2 py-0.5 text-xs bg-gray-100">{{ quote.get_status_display }}</span>
+      </td>
+      <td class="py-2 pr-4">${{ quote.total|floatformat:2 }}</td>
+      <td class="py-2 pr-4">
+        {% if quote.ai_generated %}
+          <span class="inline-block rounded px-2 py-0.5 text-xs bg-blue-100 text-blue-800">
+            AI-drafted{% if quote.reviewed_by %} · reviewed by {{ quote.reviewed_by }}{% else %} · needs review{% endif %}
+          </span>
+        {% else %}
+          <span class="text-gray-500">Manual</span>
+        {% endif %}
+      </td>
+      <td class="py-2 pr-4">{{ quote.sent_at|default:"—" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="py-6 text-gray-500">No quotes yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

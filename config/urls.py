@@ -11,5 +11,9 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("django.contrib.auth.urls")),
     path("api/", include(router.urls)),
+    path("customers/", include("customers.urls")),
+    path("billing/", include("billing.urls")),
+    path("notifications/", include("notifications.urls")),
+    path("ai-assistant/", include("ai_assistant.urls")),
     path("", include("scheduling.urls")),
 ]
